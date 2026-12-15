@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-9624
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.waterfirewoodcollectionscheduling.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-9624")
+  (:iri-base "https://itonami.cloud/ns/water-firewood-collection-scheduling#")
+
+  (class :water-firewood-collection-scheduling/CollectionSite
+    (:extends [:kotoba/Resource])
+    (:implements [:water-firewood-collection-scheduling/DomainGovernedArtifact])
+    (:primary-key :water-firewood-collection-scheduling/siteId)
+    (:required [:water-firewood-collection-scheduling/siteId :water-firewood-collection-scheduling/siteName :water-firewood-collection-scheduling/latitude :water-firewood-collection-scheduling/longitude :water-firewood-collection-scheduling/capacityLiters :water-firewood-collection-scheduling/isActive :water-firewood-collection-scheduling/lastInspectedAt])
+    (:invariant "Every CollectionTask must pass through the :govern -> :decide pipeline before execution; no task may bypass governor approval.")
+    (:meaning "governor"))
+
+  (class :water-firewood-collection-scheduling/CrewMember
+    (:extends [:kotoba/Resource])
+    (:implements [:water-firewood-collection-scheduling/DomainGovernedArtifact])
+    (:primary-key :water-firewood-collection-scheduling/crewId)
+    (:required [:water-firewood-collection-scheduling/crewId :water-firewood-collection-scheduling/displayName :water-firewood-collection-scheduling/iscoCode :water-firewood-collection-scheduling/certificationLevel :water-firewood-collection-scheduling/maxDailyHours :water-firewood-collection-scheduling/isActive :water-firewood-collection-scheduling/joinedAt])
+    (:invariant "The actor state graph must follow :intake -> :advise -> :govern -> :decide -> :commit with :ok? branching to :request-approval on escalation")
+    (:meaning "actor"))
+
+  (class :water-firewood-collection-scheduling/CollectionTask
+    (:extends [:kotoba/Resource])
+    (:implements [:water-firewood-collection-scheduling/DomainGovernedArtifact])
+    (:primary-key :water-firewood-collection-scheduling/taskId)
+    (:required [:water-firewood-collection-scheduling/taskId :water-firewood-collection-scheduling/taskType :water-firewood-collection-scheduling/scheduledStart :water-firewood-collection-scheduling/scheduledEnd :water-firewood-collection-scheduling/estimatedYield :water-firewood-collection-scheduling/status :water-firewood-collection-scheduling/governorApproved :water-firewood-collection-scheduling/siteId :water-firewood-collection-scheduling/crewId])
+    (:invariant "The advisor must produce a recommendation before the governor evaluates; no governor decision may exist without a preceding advisor output.")
+    (:meaning "advisor"))
+
+  (class :water-firewood-collection-scheduling/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:water-firewood-collection-scheduling/DomainGovernedArtifact])
+    (:primary-key :water-firewood-collection-scheduling/decisionId)
+    (:required [:water-firewood-collection-scheduling/decisionId :water-firewood-collection-scheduling/decisionOutcome :water-firewood-collection-scheduling/confidenceScore :water-firewood-collection-scheduling/reasoningTrace :water-firewood-collection-scheduling/requiresApproval :water-firewood-collection-scheduling/decidedAt :water-firewood-collection-scheduling/taskId])
+    (:invariant "All SupplyLogisticsRecord deliveries and GovernorDecision outcomes must be immutably recorded in the audit ledger for traceability.")
+    (:meaning "audit"))
+
+  (class :water-firewood-collection-scheduling/SupplyLogisticsRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:water-firewood-collection-scheduling/DomainGovernedArtifact])
+    (:primary-key :water-firewood-collection-scheduling/logisticsId)
+    (:required [:water-firewood-collection-scheduling/logisticsId :water-firewood-collection-scheduling/originSiteId :water-firewood-collection-scheduling/destinationZone :water-firewood-collection-scheduling/quantity :water-firewood-collection-scheduling/transportMode :water-firewood-collection-scheduling/deliveredAt :water-firewood-collection-scheduling/isVerified :water-firewood-collection-scheduling/siteId :water-firewood-collection-scheduling/crewId])
+    (:invariant "Each CrewMember must have a unique crewId verified through the identity subsystem before any task assignment.")
+    (:meaning "identity"))
+
+  (relation :water-firewood-collection-scheduling/siteAssignedTasks
+    (:from :water-firewood-collection-scheduling/CollectionSite)
+    (:to :water-firewood-collection-scheduling/CollectionTask)
+    (:foreign-key :water-firewood-collection-scheduling/siteId))
+
+  (relation :water-firewood-collection-scheduling/crewAssignedTasks
+    (:from :water-firewood-collection-scheduling/CrewMember)
+    (:to :water-firewood-collection-scheduling/CollectionTask)
+    (:foreign-key :water-firewood-collection-scheduling/crewId))
+
+  (relation :water-firewood-collection-scheduling/taskGovernedDecisions
+    (:from :water-firewood-collection-scheduling/CollectionTask)
+    (:to :water-firewood-collection-scheduling/GovernorDecision)
+    (:foreign-key :water-firewood-collection-scheduling/taskId))
+
+  (relation :water-firewood-collection-scheduling/siteSupplyRecords
+    (:from :water-firewood-collection-scheduling/CollectionSite)
+    (:to :water-firewood-collection-scheduling/SupplyLogisticsRecord)
+    (:foreign-key :water-firewood-collection-scheduling/siteId))
+
+  (relation :water-firewood-collection-scheduling/crewOperatedLogistics
+    (:from :water-firewood-collection-scheduling/CrewMember)
+    (:to :water-firewood-collection-scheduling/SupplyLogisticsRecord)
+    (:foreign-key :water-firewood-collection-scheduling/crewId))
+
+  (action :water-firewood-collection-scheduling/approve-collection-task
+    (:target :water-firewood-collection-scheduling/CollectionTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets governorApproved to true on a collection task after governor pipeline validation."))
+
+  (action :water-firewood-collection-scheduling/escalate-governor-decision
+    (:target :water-firewood-collection-scheduling/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flags a governor decision for human-in-the-loop review when confidenceScore is below threshold."))
+
+  (action :water-firewood-collection-scheduling/register-crew-member
+    (:target :water-firewood-collection-scheduling/CrewMember)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new crew member record with ISCO-08 9624 certification and safety tier assignment."))
+
+  (action :water-firewood-collection-scheduling/complete-supply-logistics
+    (:target :water-firewood-collection-scheduling/SupplyLogisticsRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a supply logistics record as delivered and verified against the audit ledger."))
+
+  (action :water-firewood-collection-scheduling/inspect-collection-site
+    (:target :water-firewood-collection-scheduling/CollectionSite)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the lastInspectedAt timestamp and re-validates site safety parameters."))
+
+)
