@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CollectionTask } from './CollectionTask.js';
-import type { SupplyLogisticsRecord } from './SupplyLogisticsRecord.js';
+import type { Isco9624ConceptNode } from './Isco9624ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,34 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CrewMember {
+export namespace Isco9624CrosswalkEdge {
   export type PropertyKeys =
-    | 'certificationLevel'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'crewId'
-    | 'displayName'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'iscoCode'
-    | 'joinedAt'
-    | 'maxDailyHours'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly logisticsRecords: SupplyLogisticsRecord.ObjectSet;
-    readonly tasks: CollectionTask.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Isco9624ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CertificationLevel'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly certificationLevel: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,15 +58,9 @@ export namespace CrewMember {
     /**
      *   property status: active
      *
-     *   display name: 'CrewId'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly crewId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'DisplayName'
-     */
-    readonly displayName: $PropType['string'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -83,27 +82,33 @@ export namespace CrewMember {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'MappingRelation'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IscoCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly iscoCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JoinedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly joinedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaxDailyHours'
+     *   display name: 'TargetConceptCode'
      */
-    readonly maxDailyHours: $PropType['integer'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -119,35 +124,35 @@ export namespace CrewMember {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CrewMember, CrewMember.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco9624CrosswalkEdge, Isco9624CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CrewMember.Props = keyof CrewMember.Props,
-  > = $Osdk.Instance<CrewMember, OPTIONS, K>;
+    K extends keyof Isco9624CrosswalkEdge.Props = keyof Isco9624CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isco9624CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CrewMember.Props = keyof CrewMember.Props,
+    K extends keyof Isco9624CrosswalkEdge.Props = keyof Isco9624CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CrewMember extends $ObjectTypeDefinition {
+export interface Isco9624CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CrewMember';
-  primaryKeyApiName: 'crewId';
+  apiName: 'Isco9624CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CrewMember.ObjectSet;
-    props: CrewMember.Props;
-    linksType: CrewMember.Links;
-    strictProps: CrewMember.StrictProps;
-    requiredProps: 'crewId';
-    apiName: 'CrewMember';
-    description: 'An individual worker assigned to water-and-firewood collection duties under the governor-gated actor.';
-    displayName: 'Crew Member';
+    objectSet: Isco9624CrosswalkEdge.ObjectSet;
+    props: Isco9624CrosswalkEdge.Props;
+    linksType: Isco9624CrosswalkEdge.Links;
+    strictProps: Isco9624CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isco9624CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISCO-9624 concepts to external registries.';
+    displayName: 'ISCO-9624 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,25 +160,30 @@ export interface CrewMember extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      logisticsRecords: $ObjectMetadata.Link<SupplyLogisticsRecord, true>;
-      tasks: $ObjectMetadata.Link<CollectionTask, true>;
+      sourceConcept: $ObjectMetadata.Link<Isco9624ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'crewId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CertificationLevel'
+       *   display name: 'CanonicalTargetId'
        */
-      certificationLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +193,9 @@ export interface CrewMember extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CrewId'
+       *   display name: 'CrosswalkEdgeId'
        */
-      crewId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DisplayName'
-       */
-      displayName: $PropertyDef<'string', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,27 +217,33 @@ export interface CrewMember extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'MappingRelation'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IscoCode'
+       *   display name: 'OntologyVerificationState'
        */
-      iscoCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JoinedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      joinedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaxDailyHours'
+       *   display name: 'TargetConceptCode'
        */
-      maxDailyHours: $PropertyDef<'integer', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,21 +257,21 @@ export interface CrewMember extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.CrewMember';
+    rid: 'ri.Isco9624CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'crewId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const CrewMember = {
+export const Isco9624CrosswalkEdge = {
   type: 'object',
-  apiName: 'CrewMember',
+  apiName: 'Isco9624CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'crewId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CrewMember',
+    rid: 'ri.Isco9624CrosswalkEdge',
   },
-} satisfies CrewMember & { internalDoNotUseMetadata: { rid: string } } as CrewMember;
+} satisfies Isco9624CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isco9624CrosswalkEdge;
